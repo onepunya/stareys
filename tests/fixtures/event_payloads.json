@@ -1,0 +1,351 @@
+{
+  "agent.update": {
+    "agentId": "agent-1",
+    "name": "Support",
+    "status": "active"
+  },
+  "blocklist.set": {
+    "blocklist": [
+      "628111@s.whatsapp.net",
+      "628222@s.whatsapp.net"
+    ]
+  },
+  "blocklist.update": {
+    "blocklist": [
+      "628111@s.whatsapp.net"
+    ],
+    "type": "add"
+  },
+  "call": [
+    {
+      "id": "CALL1",
+      "from": "628123456789@s.whatsapp.net",
+      "status": "offer",
+      "date": "2026-12-26T10:00:00.000Z",
+      "isVideo": false,
+      "isGroup": false
+    }
+  ],
+  "chat-assignment.update": {
+    "chatId": "628123456789@s.whatsapp.net",
+    "assignedAgentId": "agent-1"
+  },
+  "chats.delete": [
+    "628123456789@s.whatsapp.net"
+  ],
+  "chats.lock": {
+    "id": "628123456789@s.whatsapp.net",
+    "locked": true
+  },
+  "chats.update": [
+    {
+      "id": "628123456789@s.whatsapp.net",
+      "unreadCount": 3,
+      "archived": true
+    }
+  ],
+  "chats.upsert": [
+    {
+      "id": "628123456789@s.whatsapp.net",
+      "name": "Tester",
+      "unreadCount": 2,
+      "archived": false
+    }
+  ],
+  "connection.update": {
+    "connection": "open",
+    "isNewLogin": true,
+    "receivedPendingNotifications": true,
+    "isOnline": true
+  },
+  "contacts.update": [
+    {
+      "id": "628123456789@s.whatsapp.net",
+      "notify": "Tester",
+      "lid": "12345@lid"
+    }
+  ],
+  "contacts.upsert": [
+    {
+      "id": "628123456789@s.whatsapp.net",
+      "name": "Tester",
+      "notify": "Tester",
+      "lid": "12345@lid",
+      "phoneNumber": "628123456789",
+      "username": "tester"
+    }
+  ],
+  "creds.update": {
+    "me": {
+      "id": "628123456789:1@s.whatsapp.net",
+      "name": "Tester"
+    },
+    "account": {
+      "details": "fixture"
+    }
+  },
+  "group-participants.update": {
+    "id": "628000111@g.us",
+    "author": "628123456789@s.whatsapp.net",
+    "participants": [
+      {
+        "id": "628555@s.whatsapp.net",
+        "admin": "admin"
+      }
+    ],
+    "action": "add"
+  },
+  "group.join-request": {
+    "id": "628000111@g.us",
+    "author": "628555@s.whatsapp.net",
+    "participant": "628666@s.whatsapp.net",
+    "action": "approve",
+    "method": "invite"
+  },
+  "group.member-tag.update": {
+    "groupId": "628000111@g.us",
+    "participant": "628555@s.whatsapp.net",
+    "label": "VIP",
+    "messageTimestamp": 1700000100
+  },
+  "groups.update": [
+    {
+      "id": "628000111@g.us",
+      "subject": "Demo Group",
+      "owner": "628123456789@s.whatsapp.net"
+    }
+  ],
+  "groups.upsert": [
+    {
+      "id": "628000111@g.us",
+      "subject": "Demo Group",
+      "owner": "628123456789@s.whatsapp.net",
+      "participants": [
+        {
+          "id": "628555@s.whatsapp.net",
+          "admin": "superadmin"
+        }
+      ]
+    }
+  ],
+  "labels.association": {
+    "association": {
+      "type": "label_jid",
+      "chatId": "628123456789@s.whatsapp.net",
+      "labelId": "L1"
+    },
+    "type": "add"
+  },
+  "labels.edit": {
+    "id": "L1",
+    "name": "VIP",
+    "color": 1,
+    "deleted": false
+  },
+  "lid-mapping.update": {
+    "lid": "12345@lid",
+    "pn": "628123456789@s.whatsapp.net"
+  },
+  "message-capping.update": {
+    "chatId": "628123456789@s.whatsapp.net",
+    "cappingStatus": "capped",
+    "totalConversationMessages": 10
+  },
+  "message-receipt.update": [
+    {
+      "key": {
+        "remoteJid": "628123456789@s.whatsapp.net",
+        "fromMe": true,
+        "id": "MSG1"
+      },
+      "receipt": {
+        "userJid": "628123456789@s.whatsapp.net",
+        "receiptTimestamp": "1700000002",
+        "readTimestamp": "1700000003"
+      }
+    }
+  ],
+  "messages.delete": {
+    "keys": [
+      {
+        "remoteJid": "628123456789@s.whatsapp.net",
+        "fromMe": false,
+        "id": "MSG1"
+      }
+    ]
+  },
+  "messages.media-update": [
+    {
+      "key": {
+        "remoteJid": "628123456789@s.whatsapp.net",
+        "fromMe": false,
+        "id": "MSG1"
+      },
+      "media": {
+        "ciphertext": {
+          "__type": "Buffer",
+          "data": "AQID"
+        },
+        "iv": {
+          "__type": "Buffer",
+          "data": "BAUG"
+        }
+      }
+    }
+  ],
+  "messages.reaction": [
+    {
+      "key": {
+        "remoteJid": "628123456789@s.whatsapp.net",
+        "fromMe": false,
+        "id": "MSG1"
+      },
+      "reaction": {
+        "key": {
+          "remoteJid": "628123456789@s.whatsapp.net",
+          "fromMe": true,
+          "id": "MSG2"
+        },
+        "text": "👍",
+        "senderTimestampMs": "1700000005"
+      }
+    }
+  ],
+  "messages.update": [
+    {
+      "key": {
+        "remoteJid": "628123456789@s.whatsapp.net",
+        "fromMe": false,
+        "id": "MSG1"
+      },
+      "update": {
+        "status": 3
+      }
+    }
+  ],
+  "messages.upsert": {
+    "messages": [
+      {
+        "key": {
+          "remoteJid": "628123456789@s.whatsapp.net",
+          "fromMe": false,
+          "id": "MSG1",
+          "participant": "628123456789@s.whatsapp.net"
+        },
+        "pushName": "Tester",
+        "messageTimestamp": "1700000000",
+        "message": {
+          "conversation": "hello from fixture"
+        },
+        "status": 1
+      }
+    ],
+    "type": "notify",
+    "requestId": "REQ1"
+  },
+  "messaging-history.set": {
+    "chats": [
+      {
+        "id": "628123456789@s.whatsapp.net",
+        "name": "Tester"
+      }
+    ],
+    "contacts": [
+      {
+        "id": "628123456789@s.whatsapp.net",
+        "notify": "Tester"
+      }
+    ],
+    "messages": [],
+    "isLatest": true,
+    "progress": 100,
+    "syncType": "initial",
+    "chunkOrder": 1
+  },
+  "messaging-history.status": {
+    "syncType": "initial",
+    "status": "complete",
+    "explicit": true
+  },
+  "newsletter-participants.update": {
+    "id": "120363000@newsletter",
+    "author": "628123456789@s.whatsapp.net",
+    "user": "628555@s.whatsapp.net",
+    "new_role": "admin",
+    "action": "add"
+  },
+  "newsletter-settings.update": {
+    "id": "120363000@newsletter",
+    "update": {
+      "name": "News"
+    }
+  },
+  "newsletter.reaction": {
+    "id": "120363000@newsletter",
+    "server_id": "1",
+    "reaction": {
+      "code": "👍",
+      "count": 3,
+      "removed": false
+    }
+  },
+  "newsletter.view": {
+    "id": "120363000@newsletter",
+    "server_id": "1",
+    "count": 42
+  },
+  "presence.update": {
+    "id": "628123456789@s.whatsapp.net",
+    "presences": {
+      "628123456789@s.whatsapp.net": {
+        "lastKnownPresence": "composing",
+        "lastSeen": 1700000000
+      }
+    }
+  },
+  "settings.update": {
+    "setting": "locale",
+    "value": "en_US"
+  },
+  "message.decrypted": {
+    "id": "MSG1",
+    "chat_jid": "628123456789@s.whatsapp.net",
+    "sender_jid": "628123456789@s.whatsapp.net",
+    "timestamp_s": 1700000000,
+    "text": "hello from fixture",
+    "message": {
+      "conversation": "hello from fixture"
+    },
+    "quoted_message": null
+  },
+  "tctoken.update": {
+    "jid": "628123456789@s.whatsapp.net",
+    "timestamp": "1700000000"
+  },
+  "history.sync_error": {
+    "error": "fixture sync error"
+  },
+  "app_state.sync": {
+    "collections": {
+      "regular": true,
+      "regular_high": false
+    }
+  },
+  "app_state.keys": {
+    "count": 1,
+    "latest": "KEY1"
+  },
+  "app_state.sync_warning": {
+    "collection": "regular",
+    "error": "fixture MAC mismatch",
+    "warning": "MAC validation disabled for this collection; retrying non-strict"
+  },
+  "app_state.sync_error": {
+    "collection": "regular",
+    "attempt": 1,
+    "error": "fixture error"
+  },
+  "app_state.key_share_error": {
+    "error": "fixture key share error"
+  }
+}

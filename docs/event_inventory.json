@@ -1,0 +1,1310 @@
+{
+  "pinned_baileys_version": "7.3.1",
+  "baileys_license": "MIT",
+  "baileys_engines": {
+    "node": ">=20.0.0"
+  },
+  "audited_files": {
+    "event_map": "engine/node_modules/baileys/lib/Types/Events.d.ts",
+    "emission_scan": "engine/node_modules/baileys/lib/**/*.js",
+    "stareys_mapping": "stareys/events.py",
+    "payload_fixtures": "tests/fixtures/event_payloads.json"
+  },
+  "summary": {
+    "declared_events": 35,
+    "emitted_event_names": 37,
+    "total_upstream_events": 45,
+    "mapped_upstream_events": 44,
+    "stareys_event_ids": 48,
+    "derived_stareys_events": [
+      "connected",
+      "disconnected",
+      "pairing_code",
+      "qr_code"
+    ],
+    "declared_but_unmapped": [],
+    "emitted_but_not_declared": [
+      "call"
+    ],
+    "emitted_internal_only": [
+      "error"
+    ],
+    "emitted_unmapped": [],
+    "engine_only_events": [
+      "app_state.key_share_error",
+      "app_state.keys",
+      "app_state.sync",
+      "app_state.sync_error",
+      "app_state.sync_warning",
+      "history.sync_error",
+      "message.decrypted",
+      "tctoken.update"
+    ],
+    "mapped_but_not_found_upstream": [],
+    "mapped_events_with_fixture": 44,
+    "mapped_events_without_fixture": [],
+    "fixtures_not_mapped": [],
+    "buffered_envelope_emit_sites": 5
+  },
+  "derived_events": {
+    "connected": [
+      "connection.update"
+    ],
+    "disconnected": [
+      "connection.update"
+    ],
+    "pairing_code": [],
+    "qr_code": [
+      "connection.update"
+    ]
+  },
+  "events": [
+    {
+      "upstream_event": "agent.update",
+      "declared": true,
+      "declared_in": [
+        "BusinessEventMap"
+      ],
+      "payload_type": "BusinessAgentUpdate",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-assignment.js",
+          "line": 72
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "agent_update"
+      ],
+      "primary_stareys_event": "agent_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "app_state.key_share_error",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "app_state_key_share_error"
+      ],
+      "primary_stareys_event": "app_state_key_share_error",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "app_state.keys",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "app_state_keys"
+      ],
+      "primary_stareys_event": "app_state_keys",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "app_state.sync",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "app_state_sync"
+      ],
+      "primary_stareys_event": "app_state_sync",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "app_state.sync_error",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "app_state_sync_error"
+      ],
+      "primary_stareys_event": "app_state_sync_error",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "app_state.sync_warning",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "app_state_sync_warning"
+      ],
+      "primary_stareys_event": "app_state_sync_warning",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "blocklist.set",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        blocklist: string[];\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 519
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "blocklist_set"
+      ],
+      "primary_stareys_event": "blocklist_set",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "blocklist.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        blocklist: string[];\n        type: 'add' | 'remove';\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1544
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "blocklist_update"
+      ],
+      "primary_stareys_event": "blocklist_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "call",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2497
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "call"
+      ],
+      "primary_stareys_event": "call",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "chat-assignment.update",
+      "declared": true,
+      "declared_in": [
+        "BusinessEventMap"
+      ],
+      "payload_type": "ChatAssignmentUpdate",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-assignment.js",
+          "line": 70
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "chat_assignment_update"
+      ],
+      "primary_stareys_event": "chat_assignment_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "chats.delete",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "string[]",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 916
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "chats_delete"
+      ],
+      "primary_stareys_event": "chats_delete",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "chats.lock",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        locked: boolean;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 988
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "chats_lock"
+      ],
+      "primary_stareys_event": "chats_lock",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "chats.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "ChatUpdate[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 586
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 814
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 842
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 856
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 886
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 975
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 743
+        }
+      ],
+      "emit_count": 7,
+      "stareys_events": [
+        "chats_update"
+      ],
+      "primary_stareys_event": "chats_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "chats.upsert",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Chat[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1210
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "chats_upsert"
+      ],
+      "primary_stareys_event": "chats_upsert",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "connection.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Partial<ConnectionState>",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 854
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 699
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 715
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 743
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 779
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 965
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1204
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1257
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1309
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1430
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1511
+        }
+      ],
+      "emit_count": 11,
+      "stareys_events": [
+        "connection_update",
+        "connected",
+        "disconnected",
+        "qr_code"
+      ],
+      "primary_stareys_event": "connection_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "contacts.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Partial<Contact>[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 438
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1211
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1509
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 804
+        }
+      ],
+      "emit_count": 4,
+      "stareys_events": [
+        "contacts_update"
+      ],
+      "primary_stareys_event": "contacts_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "contacts.upsert",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Contact[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 502
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 1003
+        },
+        {
+          "file": "lib/Utils/sync-action-utils.js",
+          "line": 42
+        }
+      ],
+      "emit_count": 3,
+      "stareys_events": [
+        "contacts_upsert"
+      ],
+      "primary_stareys_event": "contacts_upsert",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "creds.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Partial<AuthenticationCreds>",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 330
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1021
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1215
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1295
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1341
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1406
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1098
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1529
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1610
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 299
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 542
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 562
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1080
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1092
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1244
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1256
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1306
+        },
+        {
+          "file": "lib/Socket/socket.js",
+          "line": 1413
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 882
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 896
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 448
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 489
+        }
+      ],
+      "emit_count": 22,
+      "stareys_events": [
+        "creds_update"
+      ],
+      "primary_stareys_event": "creds_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "error",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [
+        {
+          "file": "lib/Socket/Client/types.js",
+          "line": 15
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [],
+      "primary_stareys_event": null,
+      "mapped": false,
+      "engine_only": false,
+      "has_fixture": false
+    },
+    {
+      "upstream_event": "group-participants.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        author: string;\n        authorPn?: string;\n        authorUsername?: string;\n        participants: GroupParticipant[];\n        action: ParticipantAction;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 641
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "group_participants_update"
+      ],
+      "primary_stareys_event": "group_participants_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "group.join-request",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        author: string;\n        authorPn?: string;\n        authorUsername?: string;\n        participant: string;\n        participantPn?: string;\n        action: RequestJoinAction;\n        method: RequestJoinMethod;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 661
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "group_join_request"
+      ],
+      "primary_stareys_event": "group_join_request",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "group.member-tag.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        groupId: string;\n        participant: string;\n        participantAlt?: string;\n        /** the new tag; an empty string when the member removed their tag */\n        label: string;\n        messageTimestamp?: number;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 289
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "group_member_tag_update"
+      ],
+      "primary_stareys_event": "group_member_tag_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "groups.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Partial<GroupMetadata>[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/communities.js",
+          "line": 67
+        },
+        {
+          "file": "lib/Socket/groups.js",
+          "line": 60
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 740
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1295
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1309
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 650
+        }
+      ],
+      "emit_count": 6,
+      "stareys_events": [
+        "groups_update"
+      ],
+      "primary_stareys_event": "groups_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "groups.upsert",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "GroupMetadata[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1217
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "groups_upsert"
+      ],
+      "primary_stareys_event": "groups_upsert",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "history.sync_error",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "history_sync_error"
+      ],
+      "primary_stareys_event": "history_sync_error",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "labels.association",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        association: LabelAssociation;\n        type: 'add' | 'remove';\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 934
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "labels_association"
+      ],
+      "primary_stareys_event": "labels_association",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "labels.edit",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "Label",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 921
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "labels_edit"
+      ],
+      "primary_stareys_event": "labels_edit",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "lid-mapping.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "LIDMapping",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 826
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 958
+        },
+        {
+          "file": "lib/Utils/sync-action-utils.js",
+          "line": 45
+        }
+      ],
+      "emit_count": 3,
+      "stareys_events": [
+        "lid_mapping_update"
+      ],
+      "primary_stareys_event": "lid_mapping_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "message-capping.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "NewChatMessageCapInfo",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 756
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "message_capping_update"
+      ],
+      "primary_stareys_event": "message_capping_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "message-receipt.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "MessageUserReceiptUpdate[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2008
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2033
+        }
+      ],
+      "emit_count": 2,
+      "stareys_events": [
+        "message_receipt_update"
+      ],
+      "primary_stareys_event": "message_receipt_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "message.decrypted",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "message_decrypted"
+      ],
+      "primary_stareys_event": "message_decrypted",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messages.delete",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        keys: WAMessageKey[];\n    } | {\n        jid: string;\n        all: true;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 865
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "messages_delete"
+      ],
+      "primary_stareys_event": "messages_delete",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messages.media-update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        key: WAMessageKey;\n        media?: {\n            ciphertext: Uint8Array;\n            iv: Uint8Array;\n        };\n        error?: Boom;\n    }[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 1465
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "messages_media_update"
+      ],
+      "primary_stareys_event": "messages_media_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messages.reaction",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        key: WAMessageKey;\n        reaction: proto.IReaction;\n    }[]",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 244
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 619
+        }
+      ],
+      "emit_count": 2,
+      "stareys_events": [
+        "messages_reaction"
+      ],
+      "primary_stareys_event": "messages_reaction",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messages.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "WAMessageUpdate[]",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/communities.js",
+          "line": 350
+        },
+        {
+          "file": "lib/Socket/groups.js",
+          "line": 241
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 664
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2020
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2303
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2586
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 2598
+        },
+        {
+          "file": "lib/Socket/messages-send.js",
+          "line": 1648
+        },
+        {
+          "file": "lib/Socket/messages-send.js",
+          "line": 2369
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 907
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 218
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 240
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 254
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 502
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 588
+        }
+      ],
+      "emit_count": 15,
+      "stareys_events": [
+        "messages_update"
+      ],
+      "primary_stareys_event": "messages_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messages.upsert",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        messages: WAMessage[];\n        type: MessageUpsertType;\n        requestId?: string;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1206
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 585
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 271
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 573
+        }
+      ],
+      "emit_count": 4,
+      "stareys_events": [
+        "message"
+      ],
+      "primary_stareys_event": "message",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messaging-history.set",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        chats: Chat[];\n        contacts: Contact[];\n        messages: WAMessage[];\n        lidPnMappings?: LIDMapping[];\n        isLatest?: boolean;\n        progress?: number | null;\n        syncType?: proto.HistorySync.HistorySyncType | null;\n        pastParticipants?: proto.IPastParticipants[] | null;\n        chunkOrder?: number | null;\n        peerDataRequestSessionId?: string | null;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 87
+        },
+        {
+          "file": "lib/Utils/process-message.js",
+          "line": 464
+        }
+      ],
+      "emit_count": 2,
+      "stareys_events": [
+        "messaging_history_set"
+      ],
+      "primary_stareys_event": "messaging_history_set",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "messaging-history.status",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        /** which sync phase this status refers to */\n        syncType: proto.HistorySync.HistorySyncType;\n        /** the status of this sync phase */\n        status: 'complete' | 'paused';\n        /**\n         * progress === 100 was received from the server.\n         * when false, completion was inferred via timeout (no more chunks arriving).\n         */\n        explicit: boolean;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1229
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1242
+        },
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 1254
+        }
+      ],
+      "emit_count": 3,
+      "stareys_events": [
+        "messaging_history_status"
+      ],
+      "primary_stareys_event": "messaging_history_status",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "newsletter-participants.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        author: string;\n        user: string;\n        new_role: string;\n        action: string;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 807
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 875
+        }
+      ],
+      "emit_count": 2,
+      "stareys_events": [
+        "newsletter_participants_update"
+      ],
+      "primary_stareys_event": "newsletter_participants_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "newsletter-settings.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        update: any;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 797
+        },
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 888
+        }
+      ],
+      "emit_count": 2,
+      "stareys_events": [
+        "newsletter_settings_update"
+      ],
+      "primary_stareys_event": "newsletter_settings_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "newsletter.reaction",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        server_id: string;\n        reaction: {\n            code?: string;\n            count?: number;\n            removed?: boolean;\n        };\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 855
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "newsletter_reaction"
+      ],
+      "primary_stareys_event": "newsletter_reaction",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "newsletter.view",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        server_id: string;\n        count: number;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/messages-recv.js",
+          "line": 864
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "newsletter_view"
+      ],
+      "primary_stareys_event": "newsletter_view",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "presence.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        id: string;\n        presences: {\n            [participant: string]: PresenceData;\n        };\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Socket/chats.js",
+          "line": 936
+        }
+      ],
+      "emit_count": 1,
+      "stareys_events": [
+        "presence_update"
+      ],
+      "primary_stareys_event": "presence_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "settings.update",
+      "declared": true,
+      "declared_in": [
+        "BaileysEventMap"
+      ],
+      "payload_type": "{\n        setting: 'unarchiveChats';\n        value: boolean;\n    } | {\n        setting: 'locale';\n        value: string;\n    } | {\n        setting: 'disableLinkPreviews';\n        value: proto.SyncActionValue.IPrivacySettingDisableLinkPreviewsAction;\n    } | {\n        setting: 'timeFormat';\n        value: proto.SyncActionValue.ITimeFormatAction;\n    } | {\n        setting: 'privacySettingRelayAllCalls';\n        value: proto.SyncActionValue.IPrivacySettingRelayAllCalls;\n    } | {\n        setting: 'statusPrivacy';\n        value: proto.SyncActionValue.IStatusPrivacyAction;\n    } | {\n        setting: 'notificationActivitySetting';\n        value: proto.SyncActionValue.NotificationActivitySettingAction.NotificationActivitySetting;\n    } | {\n        setting: 'channelsPersonalisedRecommendation';\n        value: proto.SyncActionValue.IPrivacySettingChannelsPersonalisedRecommendationAction;\n    }",
+      "emission_sites": [
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 951
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 954
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 962
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 968
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 991
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 997
+        },
+        {
+          "file": "lib/Utils/chat-utils.js",
+          "line": 1017
+        }
+      ],
+      "emit_count": 7,
+      "stareys_events": [
+        "settings_update"
+      ],
+      "primary_stareys_event": "settings_update",
+      "mapped": true,
+      "engine_only": false,
+      "has_fixture": true
+    },
+    {
+      "upstream_event": "tctoken.update",
+      "declared": false,
+      "declared_in": [],
+      "payload_type": null,
+      "emission_sites": [],
+      "emit_count": 0,
+      "stareys_events": [
+        "tctoken_update"
+      ],
+      "primary_stareys_event": "tctoken_update",
+      "mapped": true,
+      "engine_only": true,
+      "has_fixture": true
+    }
+  ]
+}

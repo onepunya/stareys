@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stareys"
+version = "0.1.0"
+description = "Python-first async WhatsApp library with a pure-Python engine (no Node.js)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
+authors = [{ name = "Stareys contributors" }]
+keywords = ["whatsapp", "baileys", "python", "async"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Framework :: AsyncIO",
+    "Operating System :: OS Independent",
+]
+# The engine is bundled as stareys._engine (PyLeys, MIT). No Node.js or
+# native addon is needed. cryptography has native code.
+dependencies = [
+    "cryptography>=42.0.0",
+    "protobuf>=6.32.1",
+    "websockets>=12.0",
+]
+
+[project.urls]
+Repository = "https://github.com/onepunya/stareys"
+Issues = "https://github.com/onepunya/stareys/issues"
+Discussions = "https://github.com/onepunya/stareys/discussions"
+
+[tool.setuptools.packages.find]
+include = ["stareys*"]
+
+[tool.setuptools.package-data]
+stareys = ["py.typed"]
+"stareys._engine" = ["py.typed"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

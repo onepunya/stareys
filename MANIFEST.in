@@ -1,0 +1,13 @@
+include README.md LICENSE THIRD_PARTY_NOTICES.md pyproject.toml
+recursive-include licenses *.txt
+recursive-include docs *.md *.json
+recursive-include examples *.py
+recursive-include tests *.py *.json
+
+prune .eval
+prune .runtime
+prune .venv
+prune .bootstrap
+prune dist
+prune build
+global-exclude __pycache__ *.py[cod] .DS_Store

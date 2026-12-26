@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.bootstrap/
+.pytest_cache/
+
+# Local sessions
+*.session/
+
+# Evaluation clones
+.eval/
+
+# WhatsApp sessions and secrets
+session/
+session*/
+*.db
+.env
+.pypirc
