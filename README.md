@@ -23,7 +23,7 @@ Stareys speaks the WhatsApp Web Multi-Device protocol in a single Python process
 ## Install
 
 ```bash
-pip install git+https://github.com/onepunya/stareys
+pip install stareys
 ```
 
 On Termux (not tested yet):
@@ -32,7 +32,7 @@ On Termux (not tested yet):
 pkg install git python python-cryptography python-pillow
 python -m venv --system-site-packages .venv
 source .venv/bin/activate
-pip install git+https://github.com/onepunya/stareys
+pip install stareys
 ```
 
 `ffmpeg` is optional and improves outgoing media handling.
@@ -133,6 +133,143 @@ data = await client.download_media(msg)
 ```
 
 Anything not wrapped yet (groups, newsletters, business) is reachable through `client.engine` after `start()`.
+
+## Tutorial: build a bot
+
+### JIDs and messages
+
+A private chat is `628123456789@s.whatsapp.net` (or an `@lid` id), a group is `...@g.us`. In a `Message`:
+
+| Field | Meaning |
+|---|---|
+| `msg.key.remote_jid` | Chat to answer in |
+| `msg.key.participant` | Sender inside a group |
+| `msg.key.from_me` | Sent by your own account |
+| `msg.text` | Text, if any |
+| `msg.push_name` | Sender name |
+| `msg.media` | `kind`, `mimetype`, `caption`, size info |
+
+### Commands
+
+```python
+import asyncio
+
+from stareys import Client, Events
+
+client = Client("session")
+commands = {}
+tasks = set()
+
+
+def command(name):
+    def register(func):
+        commands[name] = func
+        return func
+    return register
+
+
+@command(".ping")
+async def ping(msg, args):
+    await client.reply(msg, "pong")
+
+
+@command(".say")
+async def say(msg, args):
+    await client.reply(msg, args or "Usage: .say hello")
+
+
+async def run_command(msg):
+    name, _, args = msg.text.partition(" ")
+    handler = commands.get(name.lower())
+    if handler:
+        try:
+            await handler(msg, args)
+        except Exception as exc:
+            print("command failed:", name, exc)
+
+
+@client.on(Events.MESSAGE)
+async def on_message(event):
+    if event.upsert_type != "notify":
+        return
+    for msg in event.messages:
+        if msg.text and not msg.key.from_me:
+            task = asyncio.create_task(run_command(msg))
+            tasks.add(task)
+            task.add_done_callback(tasks.discard)
+
+
+async def main():
+    await client.start()
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await client.stop()
+
+
+asyncio.run(main())
+```
+
+This expects a saved session; log in first with the Quick start.
+
+### Media
+
+```python
+if msg.media and msg.media.kind == "image":
+    data = await client.download_media(msg, max_bytes=10_000_000)
+    await client.send_image(msg.key.remote_jid, data, caption="echo")
+
+await client.send_ptv(jid, "clip.mp4")
+```
+
+Media arguments accept a file path or bytes.
+
+### Groups
+
+```python
+meta = await client.group_metadata(group_jid)
+await client.update_group_subject(group_jid, "New name")
+await client.update_group_description(group_jid, "Rules")
+await client.update_group_setting(group_jid, "announcement")  # or not_announcement, locked, unlocked
+await client.update_group_participants(group_jid, [user_jid], "promote")  # add, remove, demote
+await client.update_profile_picture(group_jid, "logo.png")
+await client.leave_group(group_jid)
+```
+
+Changing a group usually needs the bot to be an admin. Check the sender's rights before running admin commands.
+
+Welcome and goodbye:
+
+```python
+@client.on(Events.GROUP_PARTICIPANTS_UPDATE)
+async def welcome(event):
+    data = event.payload
+    text = {"add": "Welcome", "remove": "Goodbye"}.get(data["action"])
+    if text:
+        for person in data["participants"]:
+            number = person["id"].split("@")[0]
+            await client.send(data["id"], {"text": f"{text} @{number}"}, mentions=[person["id"]])
+```
+
+### Errors
+
+```python
+from stareys.exceptions import BridgeCallError, ClientStateError
+
+try:
+    await client.send_message(jid, "hi")
+except ClientStateError:
+    print("client is not started")
+except BridgeCallError as exc:
+    print("WhatsApp call failed:", exc)
+```
+
+### Keep it running
+
+- Use `Client("session", log_level="info")` when debugging.
+- On Termux, run `termux-wake-lock` and disable battery optimisation.
+- Run only one process per session folder.
+- `client.dropped_events` above zero means handlers are too slow.
 
 ## Events tutorial
 
@@ -249,10 +386,59 @@ Do not log payloads of credential or app-state events. Handlers run one at a tim
 | `APP_STATE_SYNC_ERROR` | Sync error |
 | `APP_STATE_KEY_SHARE_ERROR` | Key share error |
 
+## API reference
+
+Arguments ending in `=` are optional.
+
+| Client member |
+|---|
+| `on(event)` |
+| `on_raw(name=)` |
+| `is_running` |
+| `is_connected` |
+| `engine` |
+| `info` |
+| `dropped_events` |
+| `unmapped_events` |
+| `await start()` |
+| `await stop(timeout=)` |
+| `await connect()` |
+| `await disconnect()` |
+| `await request_pairing_code(phone_number, custom_code=)` |
+| `await send_message(jid, text, quoted=)` |
+| `await reply(message, text)` |
+| `await send(jid, content, quoted=, **options)` |
+| `await send_image(jid, image, caption=, mimetype=, quoted=)` |
+| `await send_video(jid, video, caption=, mimetype=, ptv=, quoted=)` |
+| `await send_audio(jid, audio, mimetype=, quoted=)` |
+| `await send_document(jid, document, filename=, mimetype=, caption=, quoted=)` |
+| `await send_sticker(jid, sticker, mimetype=, quoted=)` |
+| `await send_buttons(jid, text, buttons, header=, footer=, quoted=)` |
+| `await send_rich_html(jid, html, title=, quoted=, force_forwarded=)` |
+| `await react(message, emoji, jid=)` |
+| `await edit_message(message, text, jid=)` |
+| `await delete_message(message, jid=)` |
+| `await mark_read(messages)` |
+| `await update_profile_picture(jid, image)` |
+| `await remove_profile_picture(jid)` |
+| `await group_metadata(jid)` |
+| `await leave_group(jid)` |
+| `await update_group_subject(jid, subject)` |
+| `await update_group_description(jid, description=)` |
+| `await update_group_setting(jid, setting)` |
+| `await update_group_participants(jid, participants, action)` |
+| `await profile_picture_url(jid, picture_type=, timeout_s=, update_store=)` |
+| `await send_ptv(jid, video, caption=, mimetype=, quoted=)` |
+| `await download_media(message, max_bytes=, timeout_s=)` |
+| `await send_typing(jid, typing=)` |
+| `await send_recording(jid, recording=)` |
+| `await reject_call(call, call_from=, call_creator=)` |
+| `run()` |
+
 ## Documentation
 
-- `docs/client.md`: client reference
-- `docs/events.md`: event reference
+- [docs/client.md](https://github.com/onepunya/stareys/blob/main/docs/client.md): client reference
+- [docs/events.md](https://github.com/onepunya/stareys/blob/main/docs/events.md): event reference
 - `examples/`: runnable examples
 
 ## Community
@@ -261,7 +447,7 @@ Questions and ideas: [Discussions](https://github.com/onepunya/stareys/discussio
 
 ## Status
 
-Pre-alpha (`0.1.0`), so the API may change. Not on PyPI yet. Group events and newer features are covered by offline tests; not every event has been verified on real WhatsApp. See `docs/PARITY.md`.
+Pre-alpha (`0.1.0`), so the API may change. Group events and newer features are covered by offline tests; not every event has been verified on real WhatsApp. See [docs/PARITY.md](https://github.com/onepunya/stareys/blob/main/docs/PARITY.md).
 
 ## Security
 
