@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://drive.google.com/file/d/1BlYUK2JmnLrvMtITo4JYF42otzy5_AS_/view?usp=drivesdk" width="260" alt="Levatain">
+  <img src="https://raw.githubusercontent.com/onepunya/onepunya/refs/heads/main/IMG-20261227-WA7197.jpg" width="260" alt="stareys">
 </p>
 
 ### Stareys
