@@ -35,6 +35,8 @@ class _GroupMixin(_ClientContext):
     async def _group_query(
         self, jid: str, action: Literal["get", "set"], content: list[BinaryNode]
     ) -> BinaryNode:
+        if action == "set" and (cache := getattr(self.socket, "query_cache", None)):
+            cache.clear()
         return await self.socket.query(
             BinaryNode(
                 tag="iq",

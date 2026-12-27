@@ -44,6 +44,7 @@ from ..utils.events import AsyncEventEmitter
 from ..wabinary import S_WHATSAPP_NET, decode_binary_node, encode_binary_node
 from ..wabinary.jid import jid_decode, jid_encode, jid_normalized_user
 from ..wabinary.types import BinaryNode
+from .query_cache import QueryCache
 from .config import SocketConfig
 from .version import get_latest_version
 
@@ -127,6 +128,7 @@ class WASocket:
         self.auth = auth
 
         self.events = AsyncEventEmitter()
+        self.query_cache = QueryCache()
         self._transport = WebSocketTransport(
             WebSocketConfig(
                 url=config.ws_url or DEFAULT_WS_URL,
@@ -580,6 +582,24 @@ class WASocket:
         use_cache: bool = False,
         ignore_zero_devices: bool = False,
     ) -> list[str]:
+        """Device JIDs for the given users, cached briefly."""
+        key = ("devices", tuple(sorted(j for j in jids if j)), context, ignore_zero_devices)
+        found = await self.query_cache.get(
+            key,
+            lambda: self._fetch_usync_devices(
+                jids, context=context, ignore_zero_devices=ignore_zero_devices
+            ),
+        )
+        return list(found)
+
+    async def _fetch_usync_devices(
+        self,
+        jids: list[str],
+        *,
+        context: str = "message",
+        use_cache: bool = False,
+        ignore_zero_devices: bool = False,
+    ) -> list[str]:
         """
         Enumerate device JIDs for the given user JIDs using USync.
 
@@ -626,6 +646,10 @@ class WASocket:
         return list(dict.fromkeys([*explicit, *extracted]))
 
     async def group_metadata(self, jid: str) -> GroupMetadata:
+        """Group metadata, cached briefly and dropped when the group changes."""
+        return await self.query_cache.get(("group", jid), lambda: self._fetch_group_metadata(jid))
+
+    async def _fetch_group_metadata(self, jid: str) -> GroupMetadata:
         """
         Fetch group metadata needed for sender-key distribution (participants + addressing mode).
 
@@ -1476,6 +1500,8 @@ class WASocket:
         self._spawn(self._send_stanza_ack(stanza), name=f"pyleys.ack.{stanza.tag}")
         if stanza.tag == "notification":
             ntype = stanza.attrs.get("type")
+            if ntype in ("w:gp2", "devices"):
+                self.query_cache.clear()
             if ntype == "picture":
                 await self._emit_picture_update(stanza)
             if ntype == "mediaretry":
