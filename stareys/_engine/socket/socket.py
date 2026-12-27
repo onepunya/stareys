@@ -8,7 +8,7 @@ import hmac
 import json
 import secrets
 import time
-from collections.abc import Coroutine
+from collections.abc import Coroutine, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -1014,6 +1014,7 @@ class WASocket:
         self.events.on_internal("stanza.receipt", self._on_ackable_stanza)
         # Privacy tokens (trusted contact) used for messaging anti-abuse.
         self.events.on_internal("stanza.notification", self._on_privacy_token_notification)
+        self.events.on_internal("stanza.notification", self._on_group_notification)
 
     async def _on_pair_device(self, stanza: BinaryNode) -> None:
         # ACK the IQ.
@@ -1474,7 +1475,10 @@ class WASocket:
         # ACK in the background so it doesn't block the receive pipeline.
         self._spawn(self._send_stanza_ack(stanza), name=f"pyleys.ack.{stanza.tag}")
         if stanza.tag == "notification":
-            if stanza.attrs.get("type") == "mediaretry":
+            ntype = stanza.attrs.get("type")
+            if ntype == "picture":
+                await self._emit_picture_update(stanza)
+            if ntype == "mediaretry":
                 await self._emit_media_retry_update(stanza)
             await self._emit_message_capping_update(stanza)
 
@@ -1705,6 +1709,33 @@ class WASocket:
         if not msg_id or not remote_jid:
             return
         receipt_type = stanza.attrs.get("type") or "delivery"
+        is_group = remote_jid.endswith("@g.us") or remote_jid.endswith("@broadcast")
+        _RECEIPT_STATUS = {
+            None: 3,
+            "delivery": 3,
+            "inactive": 3,
+            "sender": 2,
+            "read": 4,
+            "read-self": 4,
+            "played": 5,
+            "played-self": 5,
+        }
+        status = _RECEIPT_STATUS.get(receipt_type, None)
+        if not is_group and status is not None:
+            await self.events.emit(
+                "messages.update",
+                [
+                    {
+                        "key": WAMessageKey(
+                            remote_jid=remote_jid,
+                            id=msg_id,
+                            from_me=True,
+                            participant=stanza.attrs.get("participant"),
+                        ),
+                        "update": {"status": status},
+                    }
+                ],
+            )
         await self.events.emit(
             "message-receipt.update",
             [
@@ -1731,6 +1762,208 @@ class WASocket:
                 }
             ],
         )
+
+    async def _emit_picture_update(self, stanza: BinaryNode) -> None:
+        set_picture = _child(stanza, "set")
+        del_picture = _child(stanza, "delete")
+        picture_change = set_picture or del_picture
+        if not picture_change:
+            return
+        target = (
+            jid_normalized_user(picture_change.attrs.get("jid"))
+            or jid_normalized_user(stanza.attrs.get("from"))
+            or picture_change.attrs.get("hash")
+            or ""
+        )
+        if not target:
+            return
+        try:
+            await self.events.emit(
+                "contacts.update",
+                [{"id": target, "imgUrl": "changed" if set_picture else "removed"}],
+            )
+        except Exception:
+            pass
+
+    async def _on_group_notification(self, stanza: BinaryNode) -> None:
+        if stanza.tag != "notification":
+            return
+        if stanza.attrs.get("type") != "w:gp2":
+            return
+        from_jid = stanza.attrs.get("from")
+        if not from_jid:
+            return
+        group_id = jid_normalized_user(from_jid) or from_jid
+        acting_lid = stanza.attrs.get("participant")
+        acting_pn = stanza.attrs.get("participant_pn")
+        children = stanza.content if isinstance(stanza.content, list) else []
+        for child in children:
+            if not isinstance(child, BinaryNode):
+                continue
+            tag = child.tag
+            try:
+                if tag == "create":
+                    subject = None
+                    if isinstance(child.attrs, Mapping):
+                        subject = child.attrs.get("subject")
+                    await self.events.emit("groups.upsert", [{"id": group_id, "subject": subject}])
+                    await self.events.emit("chats.upsert", [{"id": group_id, "name": subject}])
+                elif tag in {"add", "remove", "promote", "demote", "modify", "leave"}:
+                    action = "remove" if tag == "leave" else tag
+                    participants: list[dict[str, Any]] = []
+                    if isinstance(child.content, list):
+                        for node in child.content:
+                            if isinstance(node, BinaryNode) and node.tag == "participant":
+                                jid = node.attrs.get("jid") if isinstance(node.attrs, Mapping) else None
+                                if jid:
+                                    participants.append({"id": jid})
+                    if not participants:
+                        jid = child.attrs.get("jid") if isinstance(child.attrs, Mapping) else None
+                        if jid:
+                            participants.append({"id": jid})
+                    await self.events.emit(
+                        "group-participants.update",
+                        {
+                            "id": group_id,
+                            "author": acting_lid or "",
+                            "authorPn": acting_pn,
+                            "participants": participants,
+                            "action": action,
+                        },
+                    )
+                elif tag == "subject":
+                    subject = None
+                    if isinstance(child.attrs, Mapping):
+                        subject = child.attrs.get("subject")
+                    if subject is None and isinstance(child.content, (str, bytes, bytearray)):
+                        try:
+                            subject = (
+                                child.content.decode("utf-8")
+                                if isinstance(child.content, (bytes, bytearray))
+                                else child.content
+                            )
+                        except Exception:
+                            subject = None
+                    await self.events.emit(
+                        "groups.update",
+                        [
+                            {
+                                "id": group_id,
+                                "subject": subject,
+                                "author": acting_lid,
+                                "authorPn": acting_pn,
+                            }
+                        ],
+                    )
+                elif tag == "description":
+                    desc = None
+                    body = _child(child, "body")
+                    if body is not None and isinstance(body.content, (str, bytes, bytearray)):
+                        try:
+                            desc = (
+                                body.content.decode("utf-8")
+                                if isinstance(body.content, (bytes, bytearray))
+                                else body.content
+                            )
+                        except Exception:
+                            desc = None
+                    await self.events.emit(
+                        "groups.update",
+                        [
+                            {
+                                "id": group_id,
+                                "desc": desc,
+                                "author": acting_lid,
+                                "authorPn": acting_pn,
+                            }
+                        ],
+                    )
+                elif tag in {"locked", "unlocked", "announcement", "not_announcement"}:
+                    field = "restrict" if tag in {"locked", "unlocked"} else "announce"
+                    value = tag in {"locked", "announcement"}
+                    await self.events.emit(
+                        "groups.update",
+                        [{"id": group_id, field: value, "author": acting_lid, "authorPn": acting_pn}],
+                    )
+                elif tag == "invite":
+                    code = None
+                    if isinstance(child.attrs, Mapping):
+                        code = child.attrs.get("code")
+                    await self.events.emit(
+                        "groups.update",
+                        [{"id": group_id, "inviteCode": code, "author": acting_lid, "authorPn": acting_pn}],
+                    )
+                elif tag == "member_add_mode":
+                    mode = None
+                    if isinstance(child.content, (str, bytes, bytearray)):
+                        mode = (
+                            child.content.decode("utf-8")
+                            if isinstance(child.content, (bytes, bytearray))
+                            else child.content
+                        )
+                    elif isinstance(child.attrs, Mapping):
+                        mode = child.attrs.get("mode")
+                    await self.events.emit(
+                        "groups.update",
+                        [{"id": group_id, "member_add_mode": mode, "author": acting_lid, "authorPn": acting_pn}],
+                    )
+                elif tag == "membership_approval_mode":
+                    approval = _child(child, "group_join")
+                    state = None
+                    if approval is not None and isinstance(approval.attrs, Mapping):
+                        state = approval.attrs.get("state")
+                    enabled = state == "on"
+                    update: dict[str, Any] = {
+                        "id": group_id,
+                        "join_approval_mode": enabled,
+                        "author": acting_lid,
+                        "authorPn": acting_pn,
+                    }
+                    if isinstance(child.attrs, Mapping) and child.attrs.get("triggered"):
+                        update["joinApprovalTrigger"] = child.attrs.get("triggered")
+                    await self.events.emit("groups.update", [update])
+                elif tag in {"created_membership_requests", "revoked_membership_requests"}:
+                    created = tag == "created_membership_requests"
+                    requested_nodes = (
+                        _children(child, "requested_user") if created else _children(child, "participant")
+                    )
+                    if created and not requested_nodes and acting_lid:
+                        requested_nodes = [
+                            BinaryNode(
+                                tag="requested_user",
+                                attrs={
+                                    "jid": acting_lid,
+                                    **({"phone_number": acting_pn} if acting_pn else {}),
+                                },
+                            )
+                        ]
+                    for req in requested_nodes:
+                        if not isinstance(req, BinaryNode) or not isinstance(req.attrs, Mapping):
+                            continue
+                        attrs = req.attrs
+                        jid = attrs.get("jid")
+                        if not jid:
+                            continue
+                        is_actor = (
+                            jid == acting_lid
+                            or (acting_pn is not None and attrs.get("phone_number") == acting_pn)
+                            or attrs.get("lid") == acting_lid
+                        )
+                        action = "created" if created else ("revoked" if is_actor else "rejected")
+                        await self.events.emit(
+                            "group.join-request",
+                            {
+                                "id": group_id,
+                                "author": acting_lid or "",
+                                "authorPn": acting_pn,
+                                "participant": jid,
+                                "participantPn": attrs.get("phone_number"),
+                                "action": action,
+                                "method": child.attrs.get("request_method") if isinstance(child.attrs, Mapping) and created else None,
+                            },
+                        )
+            except Exception:
+                continue
 
     async def _ack_call_stanza(self, stanza: BinaryNode) -> None:
         await self._send_stanza_ack(stanza)

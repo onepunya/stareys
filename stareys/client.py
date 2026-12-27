@@ -520,10 +520,16 @@ class Client:
         *,
         caption: str | None = None,
         mimetype: str | None = None,
+        ptv: bool = False,
         quoted: "Message | MessageEvent | Mapping[str, Any] | None" = None,
     ) -> Message:
-        """Send a video from a local file path or bytes. Returns the sent message."""
-        return await self._send_media("video", jid, video, caption=caption, mimetype=mimetype, quoted=quoted)
+        """Send a video from a local file path or bytes. Returns the sent message.
+
+        Set ``ptv=True`` to send it as a round video note.
+        """
+        return await self._send_media(
+            "video", jid, video, caption=caption, mimetype=mimetype, ptv=ptv, quoted=quoted
+        )
 
     async def send_audio(
         self,
@@ -582,6 +588,7 @@ class Client:
         caption: str | None = None,
         filename: str | None = None,
         mimetype: str | None = None,
+        ptv: bool = False,
         quoted: "Message | MessageEvent | Mapping[str, Any] | None" = None,
     ) -> Message:
         self._check_jid(jid)
@@ -615,6 +622,8 @@ class Client:
             options["mimetype"] = mimetype
         if kind == "document" and filename is not None:
             options["filename"] = filename
+        if kind == "video" and ptv:
+            options["ptv"] = True
         message = await self._send_content(
             f"send_{kind}", jid, {kind: value}, quoted=quoted, **options
         )
@@ -825,6 +834,114 @@ class Client:
             await engine.read_messages(keys)
         except Exception as exc:
             raise BridgeCallError(f"mark_read failed: {exc}") from exc
+
+    async def update_profile_picture(
+        self,
+        jid: str,
+        image: MediaSource,
+    ) -> None:
+        """Update the profile picture for yourself or a group."""
+        self._check_jid(jid)
+        value, path_name = self._media_source(image)
+        engine = self._require_engine()
+        try:
+            await engine.update_profile_picture(jid, value)
+        except Exception as exc:
+            raise BridgeCallError(f"update_profile_picture failed: {exc}") from exc
+
+    async def remove_profile_picture(self, jid: str) -> None:
+        """Remove the profile picture for yourself or a group."""
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            await engine.remove_profile_picture(jid)
+        except Exception as exc:
+            raise BridgeCallError(f"remove_profile_picture failed: {exc}") from exc
+
+    async def group_metadata(self, jid: str) -> Any:
+        """Fetch metadata for a group."""
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            return await engine.socket.group_metadata(jid)
+        except Exception as exc:
+            raise BridgeCallError(f"group_metadata failed: {exc}") from exc
+
+    async def leave_group(self, jid: str) -> None:
+        """Leave a group."""
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            await engine.leave_group(jid)
+        except Exception as exc:
+            raise BridgeCallError(f"leave_group failed: {exc}") from exc
+
+    async def update_group_subject(self, jid: str, subject: str) -> None:
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            await engine.update_group_subject(jid, subject)
+        except Exception as exc:
+            raise BridgeCallError(f"update_group_subject failed: {exc}") from exc
+
+    async def update_group_description(self, jid: str, description: str | None = None) -> None:
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            await engine.update_group_description(jid, description)
+        except Exception as exc:
+            raise BridgeCallError(f"update_group_description failed: {exc}") from exc
+
+    async def update_group_setting(
+        self, jid: str, setting: str
+    ) -> None:
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            await engine.update_group_setting(jid, setting)
+        except Exception as exc:
+            raise BridgeCallError(f"update_group_setting failed: {exc}") from exc
+
+    async def update_group_participants(
+        self, jid: str, participants: list[str], action: str
+    ) -> Any:
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            return await engine.update_group_participants(jid, participants, action)
+        except Exception as exc:
+            raise BridgeCallError(f"update_group_participants failed: {exc}") from exc
+
+    async def profile_picture_url(
+        self,
+        jid: str,
+        *,
+        picture_type: str = "preview",
+        timeout_s: float = 20.0,
+        update_store: bool = True,
+    ) -> str | None:
+        self._check_jid(jid)
+        engine = self._require_engine()
+        try:
+            return await engine.profile_picture_url(
+                jid, picture_type=picture_type, timeout_s=timeout_s, update_store=update_store
+            )
+        except Exception as exc:
+            raise BridgeCallError(f"profile_picture_url failed: {exc}") from exc
+
+    async def send_ptv(
+        self,
+        jid: str,
+        video: MediaSource,
+        *,
+        caption: str | None = None,
+        mimetype: str | None = None,
+        quoted: "Message | MessageEvent | Mapping[str, Any] | None" = None,
+    ) -> Message:
+        """Send a video as a round video note (PTV)."""
+        return await self.send_video(
+            jid, video, caption=caption, mimetype=mimetype, quoted=quoted, ptv=True
+        )
 
     async def download_media(
         self,

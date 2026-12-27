@@ -573,6 +573,7 @@ class _MessageMixin(_ClientContext):
                 "mentions",
                 "mention_all",
                 "view_once",
+                "ptv",
             },
             "document": {
                 "caption",
@@ -1777,6 +1778,7 @@ class _MessageMixin(_ClientContext):
         caption: str | None = None,
         seconds: int | None = None,
         gif_playback: bool = False,
+        ptv: bool = False,
         width: int | None = None,
         height: int | None = None,
         jpeg_thumbnail: bytes | None = None,
@@ -1816,7 +1818,10 @@ class _MessageMixin(_ClientContext):
                     seconds = max(int(dur + 0.5), 0)
 
         msg = proto.Message()
-        vm = msg.videoMessage
+        if ptv:
+            vm = msg.ptvMessage
+        else:
+            vm = msg.videoMessage
         self._set_media_upload_fields(vm, enc, up)
         vm.mimetype = mimetype
         vm.mediaKeyTimestamp = int(time.time())
@@ -1840,7 +1845,7 @@ class _MessageMixin(_ClientContext):
             jid,
             msg,
             stanza_type="media",
-            enc_extra_attrs={"mediatype": media_type},
+            enc_extra_attrs={"mediatype": "ptv" if ptv else media_type},
             quoted=quoted,
             fanout=fanout,
             include_phash=include_phash,

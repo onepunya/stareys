@@ -1,6 +1,6 @@
 # Stareys
 
-**Async WhatsApp library for Python, with a Baileys-style event flow. No Node.js.**
+**Python library for WhatsApp.**
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -15,22 +15,24 @@ Stareys speaks the WhatsApp Web Multi-Device protocol in a single Python process
 - QR and pairing-code login, with saved sessions and auto-reconnect
 - Typed events, plus raw Baileys-shaped events
 - Text, image, video, audio, document and sticker messages
+- Round video notes (PTV), profile/group picture updates
 - Reply, react, edit, delete, mark as read, typing indicator
 - Buttons, rich HTML, polls, media download
+- Incoming group, contact picture, and message status updates
 
 ## Install
 
 ```bash
-pip install stareys
+pip install git+https://github.com/onepunya/stareys
 ```
 
 On Termux (not tested yet):
 
 ```bash
-pkg install python python-cryptography
+pkg install git python python-cryptography python-pillow
 python -m venv --system-site-packages .venv
 source .venv/bin/activate
-pip install stareys
+pip install git+https://github.com/onepunya/stareys
 ```
 
 `ffmpeg` is optional and improves outgoing media handling.
@@ -132,6 +134,121 @@ data = await client.download_media(msg)
 
 Anything not wrapped yet (groups, newsletters, business) is reachable through `client.engine` after `start()`.
 
+## Events tutorial
+
+Register a handler with `@client.on(Events.NAME)`.
+
+```python
+from stareys import Client, Events
+
+client = Client("session")
+
+
+@client.on(Events.GROUP_PARTICIPANTS_UPDATE)
+async def members(event):
+    data = event.payload
+    people = ", ".join(p["id"].split("@")[0] for p in data["participants"])
+    print(data["action"], people, data["id"])
+
+
+@client.on(Events.GROUPS_UPDATE)
+async def group_info(groups):
+    for group in groups:
+        print(group.id, group.raw)
+
+
+@client.on(Events.CALL)
+async def calls(event):
+    print(event.payload)
+
+
+@client.on_raw()          # every upstream event, Baileys names
+async def everything(event):
+    print(event.name)
+```
+
+What a handler receives depends on the event: chats, contacts and groups arrive as a tuple of typed objects; events without their own type arrive as an object with `.payload`. Typed objects keep the original data in `.raw`.
+
+Do not log payloads of credential or app-state events. Handlers run one at a time, so move slow work into `asyncio.create_task`.
+
+### Connection
+
+| Event | When / payload |
+|---|---|
+| `CONNECTION_UPDATE` | `event.connection`, `event.qr` |
+| `CONNECTED` | Connection opened |
+| `DISCONNECTED` | Connection closed; `event.last_disconnect` |
+| `QR_CODE` | `event.qr` |
+| `PAIRING_CODE` | `event.code`, after `request_pairing_code()` |
+| `CREDS_UPDATE` | `event.changed_fields` (saved automatically) |
+| `LID_MAPPING_UPDATE` | LID to phone number mapping |
+
+### Messages
+
+| Event | When / payload |
+|---|---|
+| `MESSAGE` | New or synced messages: `event.messages`, `event.upsert_type` |
+| `MESSAGES_UPDATE` | Status or content changes |
+| `MESSAGES_DELETE` | Deleted messages |
+| `MESSAGES_MEDIA_UPDATE` | Media re-upload result |
+| `MESSAGES_REACTION` | Reactions |
+| `MESSAGE_RECEIPT_UPDATE` | Delivered / read receipts |
+| `MESSAGE_CAPPING_UPDATE` | Account message limit info |
+
+### Chats and contacts
+
+| Event | When / payload |
+|---|---|
+| `CHATS_UPSERT` | New chats |
+| `CHATS_UPDATE` | Chat changes |
+| `CHATS_DELETE` | Deleted chats |
+| `CHATS_LOCK` | Chat lock changes |
+| `CONTACTS_UPSERT` | New contacts |
+| `CONTACTS_UPDATE` | Contact or profile picture changes |
+| `PRESENCE_UPDATE` | Typing / online: `event.chat_id`, `event.presences` |
+
+### Groups
+
+| Event | When / payload |
+|---|---|
+| `GROUPS_UPSERT` | Group created or joined |
+| `GROUPS_UPDATE` | Subject, description, settings |
+| `GROUP_PARTICIPANTS_UPDATE` | Add, remove, leave, promote, demote |
+| `GROUP_JOIN_REQUEST` | Join requests |
+| `GROUP_MEMBER_TAG_UPDATE` | Mapped only; not verified from incoming data |
+
+### Calls, labels, blocklist, business, newsletter
+
+| Event | When / payload |
+|---|---|
+| `CALL` | Incoming calls |
+| `LABELS_EDIT` | Label edited |
+| `LABELS_ASSOCIATION` | Label attached or removed |
+| `BLOCKLIST_SET` | Full blocklist |
+| `BLOCKLIST_UPDATE` | Block / unblock |
+| `AGENT_UPDATE` | Business agents |
+| `CHAT_ASSIGNMENT_UPDATE` | Chat assigned to an agent |
+| `NEWSLETTER_REACTION` | Channel reaction |
+| `NEWSLETTER_VIEW` | Channel views |
+| `NEWSLETTER_PARTICIPANTS_UPDATE` | Channel members |
+| `NEWSLETTER_SETTINGS_UPDATE` | Channel settings |
+
+### Sync and diagnostics
+
+| Event | When / payload |
+|---|---|
+| `MESSAGING_HISTORY_SET` | History sync data |
+| `MESSAGING_HISTORY_STATUS` | History sync progress |
+| `SETTINGS_UPDATE` | Account settings |
+| `HISTORY_SYNC_ERROR` | History sync failed |
+| `MESSAGE_DECRYPTED` | Low-level decrypt notice |
+| `TCTOKEN_UPDATE` | Privacy token |
+| `APP_STATE_SYNC` | App state sync |
+| `APP_STATE_KEYS` | App state keys (secret) |
+| `APP_STATE_SYNC_WARNING` | Sync warning |
+| `APP_STATE_SYNC_ERROR` | Sync error |
+| `APP_STATE_KEY_SHARE_ERROR` | Key share error |
+
 ## Documentation
 
 - `docs/client.md`: client reference
@@ -144,11 +261,24 @@ Questions and ideas: [Discussions](https://github.com/onepunya/stareys/discussio
 
 ## Status
 
-Pre-alpha (`0.1.0`), so the API may change. The main send features, receiving, media download, pairing-code login and session restore were checked manually against WhatsApp. Termux and Pterodactyl installs are not tested.
+Pre-alpha (`0.1.0`), so the API may change. Not on PyPI yet. Group events and newer features are covered by offline tests; not every event has been verified on real WhatsApp. See `docs/PARITY.md`.
 
 ## Security
 
 The session folder gives full access to the linked account. Never commit or share it.
+
+## Credits and contributors
+
+Maintained by **[onepunya](https://github.com/onepunya)**.
+
+Built on:
+
+| Project | Role |
+|---|---|
+| [PyLeys](https://github.com/Elang-elang/PyLeys) by Elang Muhammad | Bundled protocol engine |
+| [aiowapy](https://github.com/aiowapy/aiowapy) | Adapted tests and fixtures |
+
+Both are MIT-licensed. [Baileys](https://github.com/WhiskeySockets/Baileys) is the reference for behaviour and protobuf definitions. Full notices are in `THIRD_PARTY_NOTICES.md`.
 
 ## License
 

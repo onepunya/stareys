@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import base64
 import hashlib
 import hmac
@@ -7,6 +9,7 @@ import json
 import secrets
 import time
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any, Literal
 
 from ..exceptions import TransportError
@@ -627,6 +630,92 @@ class _AccountMixin(_ClientContext):
             await self._upsert_contact_info(target, img_url=url)
 
         return url
+
+    @staticmethod
+    def _generate_profile_picture(data: bytes) -> bytes:
+        """Convert an image to a square 640x640 JPEG (quality 50), like Baileys."""
+        try:
+            from PIL import Image
+        except Exception as exc:  # pragma: no cover - optional dependency
+            if data[:2] == b"\xff\xd8":
+                return data
+            raise RuntimeError(
+                "Pillow is required to convert non-JPEG images to profile pictures"
+            ) from exc
+        from io import BytesIO
+
+        with Image.open(BytesIO(data)) as img:
+            image = img.convert("RGB")
+            width, height = image.size
+            side = min(width, height)
+            left = (width - side) // 2
+            top = (height - side) // 2
+            image = image.crop((left, top, left + side, top + side))
+            image = image.resize((640, 640))
+            buffer = BytesIO()
+            image.save(buffer, format="JPEG", quality=50)
+            return buffer.getvalue()
+
+    async def update_profile_picture(self, jid: str, image: Any) -> None:
+        """Update the profile picture for yourself or a group.
+
+        ``image`` may be bytes or a path to an image file. Mirrors Baileys'
+        ``updateProfilePicture``.
+        """
+        if not jid:
+            raise ValueError("jid must not be empty")
+        if isinstance(image, (str, os.PathLike)):
+            path = Path(image)
+            if not path.exists() or path.is_dir():
+                raise ValueError("image path must point to an existing file")
+            data = path.read_bytes()
+        elif isinstance(image, (bytes, bytearray, memoryview)):
+            data = bytes(image)
+        else:
+            raise TypeError("image must be bytes or a path")
+        if not data:
+            raise ValueError("image must not be empty")
+        data = self._generate_profile_picture(data)
+        target = jid_normalized_user(jid)
+        me = self.socket.auth.creds.me
+        target_jid = None
+        if me and target and target != jid_normalized_user(me.id) and target != jid_normalized_user(getattr(me, "lid", "") or ""):
+            target_jid = target
+        await self.socket.query(
+            BinaryNode(
+                tag="iq",
+                attrs={
+                    "to": S_WHATSAPP_NET,
+                    "type": "set",
+                    "xmlns": "w:profile:picture",
+                    **({"target": target_jid} if target_jid else {}),
+                },
+                content=[
+                    BinaryNode(tag="picture", attrs={"type": "image"}, content=data)
+                ],
+            )
+        )
+
+    async def remove_profile_picture(self, jid: str) -> None:
+        """Remove the profile picture for yourself or a group."""
+        if not jid:
+            raise ValueError("jid must not be empty")
+        target = jid_normalized_user(jid)
+        me = self.socket.auth.creds.me
+        target_jid = None
+        if me and target and target != jid_normalized_user(me.id) and target != jid_normalized_user(getattr(me, "lid", "") or ""):
+            target_jid = target
+        await self.socket.query(
+            BinaryNode(
+                tag="iq",
+                attrs={
+                    "to": S_WHATSAPP_NET,
+                    "type": "set",
+                    "xmlns": "w:profile:picture",
+                    **({"target": target_jid} if target_jid else {}),
+                },
+            )
+        )
 
     async def set_presence(self, available: bool = True) -> None:
         """Set account presence to available or unavailable."""

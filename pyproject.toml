@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "stareys"
 version = "0.1.0"
-description = "Python-first async WhatsApp library with a pure-Python engine (no Node.js)."
+description = "Python library for WhatsApp."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -24,6 +24,7 @@ classifiers = [
 # native addon is needed. cryptography has native code.
 dependencies = [
     "cryptography>=42.0.0",
+    "Pillow>=10.0.0",
     "protobuf>=6.32.1",
     "websockets>=12.0",
 ]

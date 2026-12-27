@@ -78,7 +78,6 @@ class _GroupMixin(_ClientContext):
         await self._group_query(
             jid, "set", [BinaryNode(tag="subject", attrs={}, content=subject.encode("utf-8"))]
         )
-        await self.socket.events.emit("groups.update", [{"id": jid, "subject": subject}])
 
     async def update_group_description(self, jid: str, description: str | None) -> None:
         """Set or remove a group's description."""
@@ -94,7 +93,6 @@ class _GroupMixin(_ClientContext):
         await self._group_query(
             jid, "set", [BinaryNode(tag="description", attrs=attrs, content=content)]
         )
-        await self.socket.events.emit("groups.update", [{"id": jid, "desc": description}])
 
     async def update_group_setting(
         self, jid: str, setting: Literal["announcement", "not_announcement", "locked", "unlocked"]
@@ -103,16 +101,6 @@ class _GroupMixin(_ClientContext):
         if setting not in {"announcement", "not_announcement", "locked", "unlocked"}:
             raise ValueError("unsupported group setting")
         await self._group_query(jid, "set", [BinaryNode(tag=setting, attrs={})])
-        field, value = (
-            ("announce", True)
-            if setting == "announcement"
-            else ("announce", False)
-            if setting == "not_announcement"
-            else ("restrict", True)
-            if setting == "locked"
-            else ("restrict", False)
-        )
-        await self.socket.events.emit("groups.update", [{"id": jid, field: value}])
 
     async def update_group_member_add_mode(
         self, jid: str, mode: Literal["admin_add", "all_member_add"]
@@ -123,7 +111,6 @@ class _GroupMixin(_ClientContext):
         await self._group_query(
             jid, "set", [BinaryNode(tag="member_add_mode", attrs={}, content=mode)]
         )
-        await self.socket.events.emit("groups.update", [{"id": jid, "member_add_mode": mode}])
 
     async def update_group_join_approval_mode(self, jid: str, enabled: bool) -> None:
         """Require admin approval for new participants joining via invite."""
@@ -142,7 +129,6 @@ class _GroupMixin(_ClientContext):
                 )
             ],
         )
-        await self.socket.events.emit("groups.update", [{"id": jid, "join_approval_mode": enabled}])
 
     async def update_group_participants(
         self,
@@ -163,16 +149,6 @@ class _GroupMixin(_ClientContext):
                     content=[BinaryNode(tag="participant", attrs={"jid": p}) for p in participants],
                 )
             ],
-        )
-        me = self.socket.auth.creds.me
-        await self.socket.events.emit(
-            "group-participants.update",
-            {
-                "id": jid,
-                "author": me.id if me else "",
-                "participants": [{"id": participant} for participant in participants],
-                "action": action,
-            },
         )
         return result
 

@@ -495,6 +495,98 @@ class _SyncMixin(_ClientContext):
             await self._store_write(self.store.upsert_chat, ChatInfo(jid=chat_id))
 
         action = getattr(mutation, "action_value", None)
+        verb = str(idx[0]) if idx else ""
+        try:
+            operation = getattr(mutation, "operation", 0)
+            removed = operation == 1  # REMOVE
+        except Exception:
+            removed = False
+        if action is None and not (verb in {"deviceAgent", "agentChatAssignment"}):
+            return
+
+        # Business agent updates (deviceAgent mutations).
+        if verb == "deviceAgent" and len(idx) >= 2:
+            agent_id = str(idx[1])
+            aa = None
+            try:
+                if action is not None and action.HasField("agentAction"):
+                    aa = action.agentAction
+            except Exception:
+                aa = None
+            if not removed and aa is None:
+                pass
+            else:
+                name = ""
+                device_id = -1
+                is_deleted = False
+                if aa is not None:
+                    name = str(getattr(aa, "name", "") or "")
+                    is_deleted = bool(getattr(aa, "isDeleted", False))
+                    try:
+                        if aa.HasField("deviceID"):
+                            device_id = int(getattr(aa, "deviceID", -1))
+                        else:
+                            device_id = int(getattr(aa, "deviceID", -1))
+                    except Exception:
+                        device_id = int(getattr(aa, "deviceID", 0) or 0)
+                me = getattr(self.socket.auth.creds, "me", None)
+                own_device = 0
+                try:
+                    from ..wabinary.jid import jid_decode
+
+                    decoded = jid_decode(me.id) if me else None
+                    own_device = int(getattr(decoded, "device", 0) or 0) if decoded else 0
+                except Exception:
+                    own_device = 0
+                is_me = bool(me) and own_device == device_id
+                if removed:
+                    try:
+                        await self.socket.events.emit(
+                            "agent.update",
+                            {
+                                "id": agent_id,
+                                "name": name,
+                                "deviceId": device_id,
+                                "deleted": is_deleted,
+                                "isMe": is_me,
+                                "removed": True,
+                            },
+                        )
+                    except Exception:
+                        pass
+                else:
+                    try:
+                        await self.socket.events.emit(
+                            "agent.update",
+                            {
+                                "id": agent_id,
+                                "name": name,
+                                "deviceId": device_id,
+                                "deleted": is_deleted,
+                                "isMe": is_me,
+                                "removed": False,
+                            },
+                        )
+                    except Exception:
+                        pass
+
+        # Chat assignment updates (agentChatAssignment mutations).
+        if verb == "agentChatAssignment" and len(idx) >= 2 and not removed:
+            chat_id = str(idx[1])
+            agent_id = ""
+            try:
+                if action is not None and action.HasField("chatAssignment"):
+                    agent_id = str(getattr(action.chatAssignment, "deviceAgentID", "") or "")
+            except Exception:
+                agent_id = ""
+            if chat_id and "@" in chat_id:
+                try:
+                    await self.socket.events.emit(
+                        "chat-assignment.update", {"jid": chat_id, "agentId": agent_id}
+                    )
+                except Exception:
+                    pass
+
         if action is None:
             return
 
