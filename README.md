@@ -10,7 +10,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/status-pre--alpha-orange)
 
-Stareys speaks the WhatsApp Web Multi-Device protocol in a single Python process. It runs on a bundled copy of [PyLeys](https://github.com/Elang-elang/PyLeys), which is inspired by [Baileys](https://github.com/WhiskeySockets/Baileys).
+Stareys speaks the WhatsApp Web Multi-Device protocol in a single Python process. which is inspired by [Baileys](https://github.com/WhiskeySockets/Baileys).
 
 > **Unofficial.** Stareys is not affiliated with WhatsApp or Meta. Using unofficial clients may violate WhatsApp's Terms of Service and can get a number banned. Do not use it for spam.
 
