@@ -1,4 +1,8 @@
-# Stareys
+<p align="center">
+  <img src="https://drive.google.com/file/d/1BlYUK2JmnLrvMtITo4JYF42otzy5_AS_/view?usp=drivesdk" width="260" alt="Levatain">
+</p>
+
+### Stareys
 
 **Python library for WhatsApp.**
 
