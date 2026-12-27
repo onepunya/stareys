@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/onepunya/onepunya/refs/heads/main/IMG-20261227-WA7197.jpg" width="260" alt="stareys">
+  <img src="https://raw.githubusercontent.com/onepunya/onepunya/refs/heads/main/IMG-20261227-WA5324.jpg" width="260" alt="stareys">
 </p>
 
 ### Stareys
