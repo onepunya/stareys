@@ -52,6 +52,9 @@ DEF_TAG_PREFIX = "tag:"
 DEF_CB_PREFIX = "cb:"
 
 
+MAX_MESSAGE_RETRIES = 5
+
+
 @dataclass(slots=True)
 class ConnectionUpdate:
     """Payload for ``connection.update``; populated fields describe state changes.
@@ -157,6 +160,8 @@ class WASocket:
         self._uq_tag = f"{int(dt.datetime.now().timestamp())}-"
 
         self._last_date_recv: dt.datetime | None = None
+        self.defer_message_receipt = False
+        self._retry_counts: dict[tuple[str, str | None, str], int] = {}
         self._server_time_offset_ms: int = 0
 
         self._noise_lock = asyncio.Lock()
@@ -1168,11 +1173,12 @@ class WASocket:
             prekeys[key_id] = kp
             store_obj[str(key_id)] = {"public": kp.public, "private": kp.private}
 
+        self.auth.creds.next_pre_key_id = end_id  # reserve before awaiting
+
         # Persist generated pre-keys before upload.
         await self.auth.keys.set({"pre-key": store_obj})
 
         # Advance counters (even if upload fails, these keys exist locally).
-        self.auth.creds.next_pre_key_id = end_id
         self.auth.creds.first_unuploaded_pre_key_id = max(
             self.auth.creds.first_unuploaded_pre_key_id, end_id
         )
@@ -1665,7 +1671,90 @@ class WASocket:
     async def _on_message_stanza(self, stanza: BinaryNode) -> None:
         # ACK stanza delivery and also send a delivery receipt.
         self._spawn(self._send_stanza_ack(stanza), name="pyleys.ack.message")
-        self._spawn(self._send_message_receipt(stanza), name="pyleys.receipt.message")
+        # When a messaging layer decrypts, it picks delivery or retry receipt itself.
+        if not self.defer_message_receipt:
+            self._spawn(self._send_message_receipt(stanza), name="pyleys.receipt.message")
+
+    async def _send_retry_receipt(self, stanza: BinaryNode) -> None:
+        """Ask the sender to re-encrypt a message we could not decrypt (Baileys sendRetryRequest)."""
+        from ..connection.handshake import encode_big_endian
+
+        msg_id = stanza.attrs.get("id")
+        remote_jid = stanza.attrs.get("from")
+        if not msg_id or not remote_jid:
+            return
+
+        participant = stanza.attrs.get("participant")
+        key = (remote_jid, participant, msg_id)
+        count = self._retry_counts.get(key, 0) + 1
+        if count > MAX_MESSAGE_RETRIES:
+            return
+        self._retry_counts[key] = count
+        while len(self._retry_counts) > 1000:
+            self._retry_counts.pop(next(iter(self._retry_counts)))
+
+        attrs: dict[str, str] = {"id": msg_id, "to": remote_jid, "type": "retry"}
+        for name in ("participant", "recipient"):
+            if stanza.attrs.get(name):
+                attrs[name] = stanza.attrs[name]
+
+        creds = self.auth.creds
+        content = [
+            BinaryNode(
+                tag="retry",
+                attrs={
+                    "count": str(count),
+                    "id": msg_id,
+                    "t": stanza.attrs.get("t", "0"),
+                    "v": "1",
+                    "error": "0",
+                },
+            ),
+            BinaryNode(
+                tag="registration",
+                attrs={},
+                content=encode_big_endian(int(creds.registration_id)),
+            ),
+        ]
+
+        # A second failure means the session itself is bad: send a fresh key bundle.
+        if count > 1:
+            key_id = int(creds.next_pre_key_id)
+            creds.next_pre_key_id = key_id + 1  # reserve before awaiting
+            creds.first_unuploaded_pre_key_id = max(creds.first_unuploaded_pre_key_id, key_id + 1)
+            pair = self._curve.generate_keypair()
+            await self.auth.keys.set(
+                {"pre-key": {str(key_id): {"public": pair.public, "private": pair.private}}}
+            )
+            await self.events.emit("creds.update", creds)
+
+            def leaf(tag: str, value: bytes) -> BinaryNode:
+                return BinaryNode(tag=tag, attrs={}, content=value)
+
+            signed = creds.signed_pre_key
+            keys = [
+                leaf("type", KEY_BUNDLE_TYPE),
+                leaf("identity", creds.signed_identity_key.public),
+                BinaryNode(
+                    tag="key",
+                    attrs={},
+                    content=[leaf("id", encode_big_endian(key_id, 3)), leaf("value", pair.public)],
+                ),
+                BinaryNode(
+                    tag="skey",
+                    attrs={},
+                    content=[
+                        leaf("id", encode_big_endian(int(signed.key_id), 3)),
+                        leaf("value", signed.key_pair.public),
+                        leaf("signature", signed.signature),
+                    ],
+                ),
+            ]
+            if isinstance(creds.account, (bytes, bytearray, memoryview)):
+                keys.append(leaf("device-identity", bytes(creds.account)))
+            content.append(BinaryNode(tag="keys", attrs={}, content=keys))
+
+        await self.send_node(BinaryNode(tag="receipt", attrs=attrs, content=content))
 
     async def _on_call_stanza(self, stanza: BinaryNode) -> None:
         self._spawn(self._ack_call_stanza(stanza), name="pyleys.ack.call")

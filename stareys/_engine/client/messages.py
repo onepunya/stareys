@@ -111,6 +111,13 @@ def _mark_as_ai_rich(message: Any) -> None:
     context.forwardOrigin = proto.ContextInfo.ForwardOrigin.Value("META_AI")
 
 
+_KEY_ONLY_FIELDS = frozenset({
+    "senderKeyDistributionMessage",
+    "fastRatchetKeySenderKeyDistributionMessage",
+    "messageContextInfo",
+})
+
+
 class _MessageMixin(_ClientContext):
     """Messages methods for the public client facade."""
 
@@ -3243,27 +3250,28 @@ class _MessageMixin(_ClientContext):
             )
         return out
 
-    async def _on_message_stanza(self, stanza: BinaryNode) -> None:
+    async def _on_message_stanza(self, stanza: BinaryNode) -> bool:
         """
         Best-effort E2E decrypt + history sync ingestion.
         """
 
         if not isinstance(stanza.content, list):
-            return
+            return False
 
         # Keep alternates fresh; LID mapping can change after initial sync.
         self._seed_jid_alternates_from_creds()
 
         from_jid = stanza.attrs.get("from")
         if not from_jid:
-            return
+            return False
 
         from_decoded = jid_decode(from_jid)
         if from_decoded and from_decoded.server == "newsletter":
             await self._handle_newsletter_stanza(stanza)
-            return
+            return False
 
         author_jid = stanza.attrs.get("participant") or from_jid
+        failed = False
 
         for child in stanza.content:
             if not isinstance(child, BinaryNode) or child.tag != "enc":
@@ -3275,6 +3283,7 @@ class _MessageMixin(_ClientContext):
                 continue
 
             async def _decrypt_one(payload: bytes, *, typ: str) -> None:
+                nonlocal failed
                 candidates = [author_jid]
                 alt = self._alt_jid_preserve_device(author_jid)
                 if alt and alt not in candidates:
@@ -3319,6 +3328,7 @@ class _MessageMixin(_ClientContext):
                             "error": str(e),
                         },
                     )
+                    failed = True
                     return
 
                 try:
@@ -3377,7 +3387,12 @@ class _MessageMixin(_ClientContext):
                 ts = int(stanza.attrs.get("t") or 0)
                 mid = stanza.attrs.get("id") or ""
 
-                if chat_jid:
+                # A bare sender-key hand-off shares its ID with the real message that follows.
+                key_only = bool(inner.ListFields()) and {
+                    field.name for field, _ in inner.ListFields()
+                } <= _KEY_ONLY_FIELDS
+
+                if chat_jid and not key_only:
                     me = self.socket.auth.creds.me
                     my_jid = jid_normalized_user(me.id) if me else None
                     await self._store_write(self.store.upsert_chat, ChatInfo(jid=chat_jid))
@@ -3500,14 +3515,15 @@ class _MessageMixin(_ClientContext):
                             }
                         ],
                     )
-                await self.socket.events.emit(
-                    "messages.upsert",
-                    MessageUpsert(
-                        messages=[message],
-                        type="append" if stanza.attrs.get("offline") else "notify",
-                    ),
-                )
-                await self.socket.events.emit("message.decrypted", decoded_event)
+                if not key_only:
+                    await self.socket.events.emit(
+                        "messages.upsert",
+                        MessageUpsert(
+                            messages=[message],
+                            type="append" if stanza.attrs.get("offline") else "notify",
+                        ),
+                    )
+                    await self.socket.events.emit("message.decrypted", decoded_event)
 
                 # Sender-key distribution messages (enables decrypting group skmsg).
                 # Some payloads appear at top-level `Message` even when `deviceSentMessage` is present.
@@ -3590,3 +3606,5 @@ class _MessageMixin(_ClientContext):
                         )
 
             await _decrypt_one(bytes(child.content), typ=enc_type)
+
+        return failed

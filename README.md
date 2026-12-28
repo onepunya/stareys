@@ -451,7 +451,7 @@ Questions and ideas: [Discussions](https://github.com/onepunya/stareys/discussio
 
 ## Status
 
-Pre-alpha (`0.1.1`), so the API may change. Group events and newer features are covered by offline tests; not every event has been verified on real WhatsApp. See [docs/PARITY.md](https://github.com/onepunya/stareys/blob/main/docs/PARITY.md).
+Pre-alpha (`0.1.2`), so the API may change. Group events and newer features are covered by offline tests; not every event has been verified on real WhatsApp. See [docs/PARITY.md](https://github.com/onepunya/stareys/blob/main/docs/PARITY.md).
 
 ## Security
 

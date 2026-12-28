@@ -52,6 +52,7 @@ class _ClientCore(_ClientContext):
 
         # Install E2E + history-sync processing on top of stanza stream.
         self.socket.events.on_internal("stanza.message", self._schedule_message_stanza)
+        self.socket.defer_message_receipt = True
 
     @classmethod
     async def from_auth_folder(
@@ -425,7 +426,14 @@ class _ClientCore(_ClientContext):
             try:
                 if stanza is None:
                     return
-                await self._on_message_stanza(stanza)
+                failed = False
+                try:
+                    failed = await self._on_message_stanza(stanza)
+                finally:
+                    if failed:
+                        await self.socket._send_retry_receipt(stanza)
+                    else:
+                        await self.socket._send_message_receipt(stanza)
             except asyncio.CancelledError:
                 raise
             except Exception as exc:
