@@ -40,7 +40,7 @@ from .types import (
     Receipt,
 )
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 # Engine configuration types are loaded on first use to keep import light.
 _ENGINE_EXPORTS = (

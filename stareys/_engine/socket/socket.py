@@ -383,10 +383,15 @@ class WASocket:
         self._recv_task = None
         try:
             await self._transport.close()
-            await self.events.emit(
-                "connection.update",
-                ConnectionUpdate(connection="close", last_disconnect=last_disconnect),
-            )
+            # A full event queue must not block the reconnect below.
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(
+                    self.events.emit(
+                        "connection.update",
+                        ConnectionUpdate(connection="close", last_disconnect=last_disconnect),
+                    ),
+                    timeout=10.0,
+                )
         finally:
             if reconnect:
                 self._schedule_auto_reconnect()
@@ -438,7 +443,8 @@ class WASocket:
                 )
                 delay_s = min(max(delay_s * 2, 0.1), max_delay_s)
                 continue
-            return
+            # A close() during connect() cannot schedule a second loop, so
+            # keep looping until the socket is really open again.
 
     async def restart(self, *, delay_s: float = 0.2) -> None:
         # Best-effort: close current connection and reconnect.

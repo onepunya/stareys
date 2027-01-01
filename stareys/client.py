@@ -281,6 +281,8 @@ class Client:
             raise
         except Exception as exc:
             self._logger.warning("connection attempt failed: %s", exc)
+            if self._reconnect:
+                engine.socket._schedule_auto_reconnect()
 
     async def stop(self, timeout: float = 10.0) -> None:
         """Close the connection, stop dispatching, and release the engine.
